@@ -1,5 +1,5 @@
 {
-  "name": "bold-nextjs-tailwindcss-starter",
+  "name": "goatmire",
   "version": "0.4.0",
   "private": true,
   "scripts": {
@@ -8,10 +8,7 @@
     "start": "next start",
     "lint": "eslint .",
     "test": "bun test tests/video-voice.test.ts tests/source-engagement.test.ts tests/signed-playback.test.ts",
-    "test:browser": "playwright test",
-    "changeset": "changeset",
-    "version": "changeset version",
-    "release": "changeset publish"
+    "test:browser": "playwright test"
   },
   "dependencies": {
     "@boldvideo/bold-js": "^2.5.0",
@@ -37,7 +34,6 @@
     "next-themes": "^0.4.6",
     "react": "19.2.8",
     "react-dom": "19.2.8",
-    "react-json-view-lite": "^2.5.0",
     "react-markdown": "^10.1.0",
     "remark-gfm": "^4.0.1",
     "swr": "^2.4.2",
@@ -45,7 +41,6 @@
     "unist-util-visit": "^5.1.0"
   },
   "devDependencies": {
-    "@changesets/cli": "^2.31.1",
     "@eslint/eslintrc": "^3.3.6",
     "@next/eslint-plugin-next": "^16.3.1",
     "@playwright/test": "^1.63.0",

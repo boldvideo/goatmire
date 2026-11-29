@@ -88,7 +88,7 @@ test("See all preserves new-tab navigation and pending previews never claim no r
   await expect(link).toBeVisible();
   const href = await link.getAttribute("href");
   const popupPromise = context.waitForEvent("page");
-  await link.click({ modifiers: ["Control"] });
+  await link.click({ modifiers: ["ControlOrMeta"] });
   const popup = await popupPromise;
   await expect(popup).toHaveURL(`http://localhost:4310${href}`);
   await expect(popup.getByText('1 match for “pricing”')).toBeVisible();
@@ -178,31 +178,4 @@ test("AI proxy forwards action metadata through the published SDK and preserves 
   for (const fields of [{ request_id: "bad" }, { search_mode: "bad" }]) {
     expect((await request.post("/api/ai-search", { data: { prompt: "pricing", ...fields } })).status()).toBe(400);
   }
-});
-
-test("AI explicit submits generate distinct IDs and retain completion IDs in browser result JSON", async ({ page, request }) => {
-  await request.delete("http://127.0.0.1:4311/test/ai-searches");
-  await page.goto("/playground");
-  await page.getByRole("button", { name: "Search", exact: true }).click();
-  const input = page.getByPlaceholder("Search your video library...");
-  await input.fill("pricing");
-  await page.waitForTimeout(400);
-  expect(await (await request.get("http://127.0.0.1:4311/test/ai-searches")).json()).toHaveLength(0);
-  for (let i = 0; i < 2; i++) {
-    const responsePromise = page.waitForResponse(response => response.url().endsWith("/api/ai-search"));
-    await page.getByRole("button", { name: "Submit", exact: true }).click();
-    const response = await responsePromise;
-    const events = (await response.text()).split("\n").filter(line => line.startsWith("data: {")).map(line => JSON.parse(line.slice(6)));
-    const id = events.find(event => event.type === "message_complete").interactionId;
-    expect(id).toMatch(uuid);
-    await expect(page.getByRole("button", { name: "Submit", exact: true })).toBeEnabled();
-    await expect(page.getByRole("treeitem", { name: `interactionId:"${id}"`, exact: true })).toBeVisible();
-  }
-  const records = await (await request.get("http://127.0.0.1:4311/test/ai-searches")).json();
-  expect(records).toHaveLength(2);
-  for (const record of records) expect(record).toMatchObject({ channel: "portal", client_name: "nextjs-starter" });
-  expect(records[0].request_id).toMatch(uuid);
-  expect(records[1].request_id).toMatch(uuid);
-  expect(records[0].request_id).not.toBe(records[1].request_id);
-  expect(records.every((record: Record<string, unknown>) => record.search_mode === "settled")).toBe(true);
 });

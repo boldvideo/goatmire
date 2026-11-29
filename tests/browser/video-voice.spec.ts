@@ -76,10 +76,6 @@ for (const mobile of [false, true]) {
     await preparePlayer(page);
     const input = page.getByRole("textbox", { name: "Ask about this video" }).filter({ visible: true });
     await input.fill("How can I make this a daily habit?");
-    const conversation = page.getByRole("region", { name: "Video conversation", exact: true }).filter({ visible: true });
-    if (process.env.CAPTURE_VOICE_SCREENSHOTS && !mobile) {
-      await input.locator("..").screenshot({ path: ".github/media/voice-composer.png" });
-    }
     await mic(page).filter({ visible: true }).evaluate(button => { (button as HTMLButtonElement).click(); (button as HTMLButtonElement).click(); });
     await expect(page.getByRole("group", { name: "Voice conversation" }).filter({ visible: true })).toBeFocused();
     await expect(page.getByText("Listening…").filter({ visible: true })).toBeVisible();
@@ -90,14 +86,6 @@ for (const mobile of [false, true]) {
     await page.getByRole("button", { name: "Mute microphone", exact: true }).filter({ visible: true }).click();
     await expect(page.getByText("Microphone muted", { exact: true }).filter({ visible: true })).toBeVisible();
     await page.getByRole("button", { name: "Unmute microphone" }).filter({ visible: true }).click();
-    if (process.env.CAPTURE_VOICE_SCREENSHOTS) {
-      await conversation.screenshot({ path: `.github/media/voice-${mobile ? "mobile" : "desktop"}.png` });
-      if (!mobile) {
-        await page.evaluate(() => document.documentElement.classList.add("dark"));
-        await conversation.screenshot({ path: ".github/media/voice-desktop-dark.png" });
-        await page.evaluate(() => document.documentElement.classList.remove("dark"));
-      }
-    }
     await page.getByRole("button", { name: "Play video at 0:00" }).filter({ visible: true }).click();
     expect(await page.locator("mux-player").evaluate(element => (element as HTMLVideoElement).currentTime)).toBe(0);
     await expect(page.getByText("Video playing", { exact: true }).filter({ visible: true })).toBeVisible();
