@@ -131,6 +131,9 @@ export function SearchCommandDialog() {
     setIsOpen(false);
   }, [setIsOpen]);
 
+  // Keep the anchor mounted until the browser has handled a new-tab click.
+  const closeAfterLinkClick = () => { window.setTimeout(handleClose, 0); };
+
   const previewUrl = (path: string) => sourceUrl(path, undefined, { query, requestId: submitId });
 
   const toggleExpand = (videoId: string) => {
@@ -249,8 +252,8 @@ export function SearchCommandDialog() {
                   {/* Thumbnail */}
                   <Link
                     href={previewUrl(getCanonicalVideoPath(hit.short_id || hit.internal_id))}
-                    onClick={handleClose}
-                    onAuxClick={(event) => { if (event.button === 1) handleClose(); }}
+                    onClick={closeAfterLinkClick}
+                    onAuxClick={(event) => { if (event.button === 1) closeAfterLinkClick(); }}
                     className="relative flex-shrink-0 w-full sm:w-48 aspect-video bg-muted rounded-md overflow-hidden border border-border/50"
                   >
                     {hit.thumbnail ? (
@@ -276,8 +279,8 @@ export function SearchCommandDialog() {
                   <div className="flex-1 min-w-0">
                     <Link
                       href={previewUrl(getCanonicalVideoPath(hit.short_id || hit.internal_id))}
-                      onClick={handleClose}
-                      onAuxClick={(event) => { if (event.button === 1) handleClose(); }}
+                      onClick={closeAfterLinkClick}
+                      onAuxClick={(event) => { if (event.button === 1) closeAfterLinkClick(); }}
                       className="block"
                     >
                       <h3 className="font-semibold text-base leading-tight mb-1 group-hover:text-primary transition-colors line-clamp-1">
@@ -304,7 +307,7 @@ export function SearchCommandDialog() {
                             key={`${hit.internal_id}-segment-${idx}`}
                             href={previewUrl(`${getCanonicalVideoPath(hit.short_id || hit.internal_id)}?t=${Math.floor(segment.start_time)}`)}
                             onClick={handleClose}
-                            onAuxClick={(event) => { if (event.button === 1) handleClose(); }}
+                            onAuxClick={(event) => { if (event.button === 1) closeAfterLinkClick(); }}
                             className="flex items-start gap-2 p-1.5 rounded hover:bg-muted transition-colors group/segment"
                           >
                             <div className="flex-shrink-0 mt-0.5">
@@ -348,8 +351,8 @@ export function SearchCommandDialog() {
               {results.length > 0 && (
                 <Link
                   href={`/s?q=${encodeURIComponent(query)}&request_id=${submitId}`}
-                  onClick={handleClose}
-                  onAuxClick={(event) => { if (event.button === 1) handleClose(); }}
+                  onClick={closeAfterLinkClick}
+                  onAuxClick={(event) => { if (event.button === 1) closeAfterLinkClick(); }}
                   className="flex items-center justify-center gap-2 w-full py-3 mt-2 text-sm font-medium text-primary hover:bg-muted rounded-lg transition-colors"
                 >
                   See all results for &quot;{query}&quot;
@@ -383,7 +386,7 @@ export function SearchCommandDialog() {
             {config.ai.enabled && query.trim() && (
               <Link
                 href={`/ask?q=${encodeURIComponent(query)}`}
-                onClick={handleClose}
+                onClick={closeAfterLinkClick}
                 className="flex items-center gap-1.5 text-primary hover:underline"
               >
                 <Sparkles className="h-3 w-3" />
