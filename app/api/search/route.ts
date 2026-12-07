@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getTenantContext } from "@/lib/get-tenant-context";
 import { isSearchRequestId } from "@/lib/search-request";
+import { isReleased } from "@/lib/release";
 
 // Handle GET requests
 export async function GET(request: NextRequest) {
@@ -95,6 +96,10 @@ async function processSearch(query: unknown, searchMode: unknown = "settled", re
     }
 
     const data = await response.json();
+    // Talks scheduled for a later publish date are not searchable yet.
+    if (Array.isArray(data?.hits)) {
+      data.hits = data.hits.filter((h: { published_at?: string | null }) => isReleased(h.published_at));
+    }
     return NextResponse.json(data);
   } catch (error) {
     console.error("[Search API] Error:", error);

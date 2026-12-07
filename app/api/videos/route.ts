@@ -1,4 +1,5 @@
 import { getTenantContext } from "@/lib/get-tenant-context";
+import { isReleased } from "@/lib/release";
 
 export const dynamic = "force-dynamic";
 
@@ -22,7 +23,8 @@ export async function GET(request: Request) {
       page,
       ...(tag ? { tag } : {}),
     });
-    return Response.json({ data: response?.data ?? [] });
+    const videos = (response?.data ?? []) as Array<{ publishedAt?: string | null }>;
+    return Response.json({ data: videos.filter((v) => isReleased(v.publishedAt)) });
   } catch {
     return Response.json({ error: "Failed to fetch videos" }, { status: 500 });
   }
