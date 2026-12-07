@@ -3,6 +3,7 @@ import "server-only";
 import { unstable_cache } from "next/cache";
 import type { Video } from "@boldvideo/bold-js";
 import { getTenantContext } from "@/lib/get-tenant-context";
+import { isReleased } from "@/lib/release";
 import content2025 from "@/content/2025.json";
 import content2026 from "@/content/2026.json";
 
@@ -122,7 +123,8 @@ export interface VideoSummary {
 /**
  * Everything Lars has published in Bold, by internal id. This is the single
  * source of truth for what plays here: unlisted or draft videos never appear,
- * so a talk goes from "Soon" to playable the moment he publishes it.
+ * so a talk goes from "Soon" to playable the moment he publishes it. Bold also
+ * lists videos whose publish date is still ahead; getAvailable holds those back.
  */
 export const getPublished = unstable_cache(
   async (): Promise<Record<string, VideoSummary>> => {
@@ -168,7 +170,11 @@ const getUnpublished = unstable_cache(
  * is matched by its speaker's name in the video title ("Title - Speaker").
  */
 export async function getAvailable(year: Year): Promise<Record<string, VideoSummary>> {
-  const published = await getPublished();
+  // Checked per request, outside the cache: a talk scheduled for later stays
+  // "Soon" until its publish date passes, then appears by itself.
+  const published = Object.fromEntries(
+    Object.entries(await getPublished()).filter(([, v]) => isReleased(v.publishedAt))
+  );
   // Fallback matching may only use videos nobody else owns, published after
   // this edition began. A returning speaker's older talk must never fill a
   // new slot.
