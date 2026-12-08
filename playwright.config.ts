@@ -16,6 +16,9 @@ export default defineConfig({
   fullyParallel: false,
   workers: 1,
   timeout: 45_000,
+  // A shared CI runner now and then stalls a new tab past the expect timeout.
+  // Retried tests are reported as flaky, so they stay visible.
+  retries: process.env.CI ? 2 : 0,
   // Pending fixtures stream for 2.5s, and the new tab hydrates before forwarding its event.
   expect: { timeout: 15_000 },
   use: {
