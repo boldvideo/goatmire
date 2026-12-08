@@ -235,10 +235,12 @@
               "photo": "/goatmire/speakers/alex-slade.jpg"
             }
           ],
-          "videoId": "wz7pe",
+          "videoId": "wmv7e",
           "slug": "the-world-the-children-made",
-          "uuid": "4fb3eaca-4b01-4243-9ef3-ed9ad015cc33",
+          "uuid": "3a08aa04-4e3a-4221-833f-221383dcd04d",
           "legacy": [
+            "wmv7e",
+            "3a08aa04-4e3a-4221-833f-221383dcd04d",
             "wz7pe",
             "4fb3eaca-4b01-4243-9ef3-ed9ad015cc33",
             "the-world-the-children-made-alex-slade"
