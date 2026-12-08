@@ -142,6 +142,8 @@ html, body { background: #000; }
 /* ============================== WATCH (shared) ============================== */
 .g-watch { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 44px; padding: 34px clamp(20px, 3.4vw, 48px) 80px; max-width: 1500px; margin: 0 auto; }
 @media (max-width: 1080px) { .g-watch { grid-template-columns: 1fr; } }
+/* No side column: the video has the stage to itself. */
+.g-watch.solo, .watch26 .g-watch.solo { grid-template-columns: minmax(0, 1fr); }
 .g-player { position: relative; aspect-ratio: 16/9; background: #000; overflow: hidden; }
 .g-player > * { position: absolute; inset: 0; width: 100%; height: 100%; }
 .g-spoken { margin-top: 40px; }
