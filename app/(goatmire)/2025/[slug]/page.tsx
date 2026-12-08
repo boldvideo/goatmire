@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { findBySlug, getAvailable, speakerLine, weekday, formatDuration, talkHref } from "@/lib/goatmire";
+import { getListing, formatDuration, talkHref } from "@/lib/goatmire";
 import { loadWatchVideo } from "@/lib/goatmire-video";
 import { Header25 } from "@/components/goatmire/chrome";
 import { Watch } from "@/components/goatmire/watch";
@@ -16,13 +16,12 @@ function summary(text?: string | null): string | undefined {
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const found = findBySlug(2025, slug);
-  if (!found) return { title: "2025" };
-  const title = found.talk ? `${found.talk.title}, ${speakerLine(found.talk)}` : found.extra?.title ?? "2025";
-  const description = summary(found.talk?.description) ?? "Goatmire Elixir 2025, Varbergs Teater.";
+  const mine = (await getListing(2025)).find((l) => l.slug === slug);
+  if (!mine) return { title: "2025" };
+  const title = mine.by ? `${mine.title}, ${mine.by}` : mine.title;
+  const description = summary(mine.talk?.description) ?? "Goatmire Elixir 2025, Varbergs Teater.";
   // Lars designed a card for every 2025 talk; that is the share image.
-  const available = await getAvailable(2025);
-  const thumb = available[slug]?.thumbnail;
+  const thumb = mine.video.thumbnail;
   const images = thumb ? [{ url: thumb, width: 1280, height: 720, alt: title }] : undefined;
   return {
     title,
@@ -41,61 +40,42 @@ export default async function Watch2025({
 }) {
   const { slug } = await params;
   const { t } = await searchParams;
-  const found = findBySlug(2025, slug);
-  if (!found) notFound();
-  const summaries = await getAvailable(2025);
-  const mine = summaries[slug];
-  if (!mine) notFound(); // unpublished talks have no page
-  const video = await loadWatchVideo(mine.uuid);
-  const { talk, day } = found;
-  const title = talk?.title ?? found.extra?.title ?? video.title;
-  const who = talk ? speakerLine(talk) : "";
+  const listing = await getListing(2025);
+  const mine = listing.find((l) => l.slug === slug);
+  if (!mine) notFound(); // nothing out in Bold for this address
+  const video = await loadWatchVideo(mine.video.uuid);
+  const description = video.description || mine.talk?.description;
 
   const meta = (
     <div className="wmeta25">
-      {day && talk && <div className="crumbs">{day.title} · {day.track}</div>}
-      <h1>{title}</h1>
-      {who && <div className="who big">{who}</div>}
-      {(video.description || talk?.description) && (
-        <p className="desc">{video.description || talk?.description}</p>
-      )}
+      <h1>{mine.title}</h1>
+      {mine.by && <div className="who big">{mine.by}</div>}
+      {description && <p className="desc">{description}</p>}
     </div>
   );
 
-  const aside = day ? (
+  const aside = (
     <div>
-      <div className="sidehd">{weekday(day)}</div>
-      {day.entries.map((e) => {
-        if (e.kind !== "talk") return null;
-        const cur = e.slug === slug;
-        const v = summaries[e.slug];
-        if (!v) {
-          return (
-            <div key={e.slug} className="up off">
-              <span className="tw"><span className="noimg" /></span>
-              <span>
-                <span className="ut">{e.title}</span>
-                <span className="who">{speakerLine(e)}</span>
-              </span>
-            </div>
-          );
-        }
+      <div className="sidehd">All talks</div>
+      {listing.map((l) => {
+        const cur = l.slug === slug;
+        const v = l.video;
         return (
-          <Link key={e.slug} href={talkHref(2025, e)} className={`up${cur ? " cur" : ""}`} aria-current={cur ? "page" : undefined}>
+          <Link key={l.slug} href={talkHref(2025, l)} className={`up${cur ? " cur" : ""}`} aria-current={cur ? "page" : undefined}>
             <span className="tw">
               {v.thumbnail ? <img src={v.thumbnail} alt="" loading="lazy" /> : <span className="noimg" />}
               {cur && <span className="eq" aria-hidden><i /><i /><i /></span>}
               {!cur && <Watched videoId={v.id} />}
             </span>
             <span>
-              <span className="ut">{e.title}</span>
-              <span className="who">{speakerLine(e)} · {formatDuration(v.duration)}</span>
+              <span className="ut">{l.title}</span>
+              <span className="who">{l.by && `${l.by} · `}{formatDuration(v.duration)}</span>
             </span>
           </Link>
         );
       })}
     </div>
-  ) : null;
+  );
 
   return (
     <div className="y25 page25">

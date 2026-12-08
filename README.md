@@ -4,7 +4,7 @@ The conference recordings live at [video.goatmire.com](https://video.goatmire.co
 
 ## Contributing
 
-Edit the running order, speaker credits, and talk descriptions in [content/2025.json](content/2025.json) or [content/2026.json](content/2026.json). Keep existing talk slugs and legacy IDs so shared links continue to work. Use the Goatmire project in BOLD to publish recordings and change thumbnails.
+What is listed, and in what order, comes from BOLD: every video published in the Goatmire project appears once its publish date has passed, first published first. Use BOLD to publish recordings, set publish dates and change thumbnails. [content/2025.json](content/2025.json) and [content/2026.json](content/2026.json) only add speaker credits, descriptions and readable addresses to those videos; a video they do not mention is still listed, under its BOLD title. Keep existing talk slugs and legacy IDs so shared links continue to work.
 
 The edition pages live in [app/(goatmire)](app/%28goatmire%29), and the shared player, search, and navigation live in [components/goatmire](components/goatmire).
 

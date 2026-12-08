@@ -76,30 +76,19 @@ export function talks(year: Year): TalkEntry[] {
   );
 }
 
-/** A talk (or extra, like the summary) by its URL slug within an edition. */
-export function findBySlug(
-  year: Year,
-  slug: string
-): { day: Day | null; talk: TalkEntry | null; extra: Extra | null } | null {
-  for (const day of PROGRAMMES[year].days) {
-    for (const e of day.entries) {
-      if (e.kind === "talk" && e.slug === slug) return { day, talk: e, extra: null };
-    }
-  }
-  const extra = PROGRAMMES[year].extras?.find((x) => x.slug === slug);
-  return extra ? { day: null, talk: null, extra } : null;
-}
-
 export function talkHref(year: Year, t: { slug: string }): string {
   return `/${year}/${t.slug}`;
 }
 
 /** Bold internal id → where it lives here, for routing search results. */
-export function searchIndex(): Record<string, { year: Year; slug: string }> {
+export async function searchIndex(): Promise<Record<string, { year: Year; slug: string }>> {
   const map: Record<string, { year: Year; slug: string }> = {};
   for (const year of [2025, 2026] as Year[]) {
     for (const t of talks(year)) if (t.uuid) map[t.uuid] = { year, slug: t.slug };
     for (const x of PROGRAMMES[year].extras ?? []) map[x.uuid] = { year, slug: x.slug };
+    // What is actually out wins: a replaced recording or a video the JSON
+    // does not know still routes to its page.
+    for (const l of await getListing(year)) map[l.video.uuid] = { year, slug: l.slug };
   }
   return map;
 }
@@ -165,50 +154,98 @@ const getUnpublished = unstable_cache(
   { revalidate: 60 }
 );
 
+const YEARS: Year[] = [2025, 2026];
+
+function editionStart(year: Year): string {
+  return PROGRAMMES[year].days[0]?.date ?? "1970-01-01";
+}
+
+/** "Title - Speaker", as videos are named in Bold. */
+function splitTitle(title: string): { title: string; by: string } {
+  const at = title.lastIndexOf(" - ");
+  return at < 0 ? { title, by: "" } : { title: title.slice(0, at).trim(), by: title.slice(at + 3).trim() };
+}
+
 /**
- * Published talks for a year, keyed by slug. A talk the JSON has no id for yet
- * is matched by its speaker's name in the video title ("Title - Speaker").
+ * What Bold has out for an edition. A video belongs to the edition it was
+ * published during. The JSON only decorates a video (speaker, photo,
+ * description, a readable URL): it is joined by id, or failing that by the
+ * speaker's name ending the video title, so a replaced recording still finds
+ * its talk. A video the JSON knows nothing about is listed all the same.
  */
-export async function getAvailable(year: Year): Promise<Record<string, VideoSummary>> {
-  // Checked per request, outside the cache: a talk scheduled for later stays
-  // "Soon" until its publish date passes, then appears by itself.
+async function resolve(year: Year): Promise<{ bySlug: Record<string, VideoSummary>; loose: VideoSummary[] }> {
+  // Checked per request, outside the cache: a video scheduled for later stays
+  // hidden until its publish date passes, then appears by itself.
   const published = Object.fromEntries(
     Object.entries(await getPublished()).filter(([, v]) => isReleased(v.publishedAt))
   );
-  // Fallback matching may only use videos nobody else owns, published after
-  // this edition began. A returning speaker's older talk must never fill a
-  // new slot.
+  // Ids the JSON pins to a talk are never handed to another one. A returning
+  // speaker's older talk must never fill a new slot.
   const claimed = new Set<string>();
-  for (const y of [2025, 2026] as Year[]) {
+  for (const y of YEARS) {
     for (const t of talks(y)) if (t.uuid) claimed.add(t.uuid);
     for (const x of PROGRAMMES[y].extras ?? []) claimed.add(x.uuid);
   }
-  const editionStart = PROGRAMMES[year].days[0]?.date ?? "1970-01-01";
-  const all = Object.values(published).filter(
-    (v) => !claimed.has(v.uuid) && (v.publishedAt ?? "") >= editionStart
-  );
-  const out: Record<string, VideoSummary> = {};
+  const from = editionStart(year);
+  const until = YEARS.map(editionStart).filter((d) => d > from).sort()[0] ?? "9999";
+  const free = Object.values(published).filter((v) => {
+    const at = v.publishedAt ?? "";
+    return !claimed.has(v.uuid) && at >= from && at < until;
+  });
+
+  const bySlug: Record<string, VideoSummary> = {};
   const items: Array<{ slug: string; uuid?: string; speaker?: string }> = [
     ...talks(year).map((t) => ({ slug: t.slug, uuid: t.uuid, speaker: t.speakers[0]?.name })),
     ...(PROGRAMMES[year].extras ?? []).map((x) => ({ slug: x.slug, uuid: x.uuid })),
   ];
   // Behind deployment protection only: show unpublished talks for review.
   const preview = process.env.GOATMIRE_SHOW_UNPUBLISHED === "1";
+  const unmatched: typeof items = [];
   for (const t of items) {
-    if (t.uuid) {
-      if (published[t.uuid]) out[t.slug] = published[t.uuid];
-      else if (preview) {
-        const v = await getUnpublished(t.uuid);
-        if (v) out[t.slug] = v;
-      }
-      continue;
-    }
-    const speaker = t.speaker?.toLowerCase();
-    const hit = speaker ? all.find((v) => !claimed.has(v.uuid) && v.title.toLowerCase().endsWith(speaker)) : undefined;
-    if (hit) claimed.add(hit.uuid);
-    if (hit) out[t.slug] = hit;
+    if (t.uuid && published[t.uuid]) bySlug[t.slug] = published[t.uuid];
+    else unmatched.push(t);
   }
-  return out;
+  const used = new Set<string>();
+  for (const t of unmatched) {
+    const speaker = t.speaker?.toLowerCase();
+    const hit = speaker ? free.find((v) => !used.has(v.uuid) && v.title.toLowerCase().endsWith(speaker)) : undefined;
+    if (hit) {
+      used.add(hit.uuid);
+      bySlug[t.slug] = hit;
+    } else if (preview && t.uuid) {
+      const v = await getUnpublished(t.uuid);
+      if (v) bySlug[t.slug] = v;
+    }
+  }
+  return { bySlug, loose: free.filter((v) => !used.has(v.uuid)) };
+}
+
+export interface Listed {
+  /** URL segment: the talk's slug, or the Bold hashid when the JSON has no talk for it */
+  slug: string;
+  title: string;
+  /** Speaker line */
+  by: string;
+  talk: TalkEntry | null;
+  video: VideoSummary;
+}
+
+/** Everything out for a year in Bold's publish-date order, first published first. */
+export async function getListing(year: Year): Promise<Listed[]> {
+  const { bySlug, loose } = await resolve(year);
+  const out: Listed[] = [];
+  for (const t of talks(year)) {
+    const video = bySlug[t.slug];
+    if (video) out.push({ slug: t.slug, title: t.title, by: speakerLine(t), talk: t, video });
+  }
+  for (const x of PROGRAMMES[year].extras ?? []) {
+    const video = bySlug[x.slug];
+    if (video) out.push({ slug: x.slug, title: x.title, by: "", talk: null, video });
+  }
+  for (const video of loose) out.push({ slug: video.id, ...splitTitle(video.title), talk: null, video });
+  // No date only happens for unpublished talks in preview; they go last.
+  const at = (l: Listed) => l.video.publishedAt ?? "9999";
+  return out.sort((a, b) => at(a).localeCompare(at(b)));
 }
 
 export function formatDuration(seconds: number): string {
@@ -217,9 +254,4 @@ export function formatDuration(seconds: number): string {
   const m = Math.floor((s % 3600) / 60);
   const r = s % 60;
   return h ? `${h}:${String(m).padStart(2, "0")}:${String(r).padStart(2, "0")}` : `${m}:${String(r).padStart(2, "0")}`;
-}
-
-/** "Wednesday 10 September" → "Wednesday" (for "Friday, in order"). */
-export function weekday(day: Day): string {
-  return new Date(`${day.date}T12:00:00Z`).toLocaleDateString("en-GB", { weekday: "long" });
 }

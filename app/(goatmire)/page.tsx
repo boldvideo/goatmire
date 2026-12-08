@@ -1,13 +1,14 @@
 import Link from "next/link";
-import { talks, getAvailable } from "@/lib/goatmire";
+import { getListing } from "@/lib/goatmire";
 import { Logo26 } from "@/components/goatmire/chrome";
 
 export const revalidate = 60;
 
 export default async function Threshold() {
-  const [on25, on26] = await Promise.all([getAvailable(2025), getAvailable(2026)]);
-  const n25 = talks(2025).filter((t) => on25[t.slug]).length;
-  const n26 = talks(2026).filter((t) => on26[t.slug]).length;
+  const [listed25, listed26] = await Promise.all([getListing(2025), getListing(2026)]);
+  // The 2025 summary is a video, not a talk.
+  const n25 = listed25.filter((l) => l.talk).length;
+  const n26 = listed26.length;
 
   return (
     <main className="th">

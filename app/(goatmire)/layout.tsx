@@ -96,7 +96,7 @@ export default async function GoatmireLayout({
           <SettingsProvider settings={context?.settings ?? null}>
             <ProgressProvider>
               {children}
-              <GoatSearch index={searchIndex()} />
+              <GoatSearch index={await searchIndex()} />
             </ProgressProvider>
           </SettingsProvider>
         </BoldProvider>

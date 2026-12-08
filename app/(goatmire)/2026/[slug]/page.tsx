@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { findBySlug, getAvailable, speakerLine, formatDuration, talkHref } from "@/lib/goatmire";
+import { getListing, formatDuration, talkHref } from "@/lib/goatmire";
 import { loadWatchVideo } from "@/lib/goatmire-video";
 import { Header26, Temperature } from "@/components/goatmire/chrome";
 import { Watch } from "@/components/goatmire/watch";
@@ -16,13 +16,12 @@ function summary(text?: string | null): string | undefined {
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const found = findBySlug(2026, slug);
-  if (!found?.talk) return { title: "2026" };
-  const title = `${found.talk.title}, ${speakerLine(found.talk)}`;
-  const description = summary(found.talk.description) ?? "Goatmire 2026, Varbergs Teater.";
+  const mine = (await getListing(2026)).find((l) => l.slug === slug);
+  if (!mine) return { title: "2026" };
+  const title = mine.by ? `${mine.title}, ${mine.by}` : mine.title;
+  const description = summary(mine.talk?.description) ?? "Goatmire 2026, Varbergs Teater.";
   // Lars's own thumbnail is the share image.
-  const available = await getAvailable(2026);
-  const thumb = available[slug]?.thumbnail;
+  const thumb = mine.video.thumbnail;
   const images = thumb ? [{ url: thumb, width: 1280, height: 720, alt: title }] : undefined;
   return {
     title,
@@ -41,43 +40,41 @@ export default async function Watch2026({
 }) {
   const { slug } = await params;
   const { t } = await searchParams;
-  const found = findBySlug(2026, slug);
-  if (!found) notFound();
-  const summaries = await getAvailable(2026);
-  const mine = summaries[slug];
-  if (!mine) notFound(); // unpublished talks have no page
-  const video = await loadWatchVideo(mine.uuid);
-  const { talk, day } = found;
+  const listing = await getListing(2026);
+  const mine = listing.find((l) => l.slug === slug);
+  if (!mine) notFound(); // nothing out in Bold for this address
+  const video = await loadWatchVideo(mine.video.uuid);
+  const { talk } = mine;
+  const roles = talk?.speakers.map((s) => s.role).filter(Boolean) ?? [];
+  const description = talk?.description ?? video.description;
 
   const meta = (
     <div className="wmeta26">
-      {day && <div className="wmeta">{day.title} ᛫ Varbergs Teater</div>}
-      <h1>{talk?.title ?? video.title}</h1>
-      {talk && (
+      <div className="wmeta">Varbergs Teater</div>
+      <h1>{mine.title}</h1>
+      {mine.by && (
         <div className="byl">
-          by {speakerLine(talk)}
-          {talk.speakers.some((s) => s.role) && <span>{talk.speakers.map((s) => s.role).filter(Boolean).join(" · ")}</span>}
+          by {mine.by}
+          {roles.length > 0 && <span>{roles.join(" · ")}</span>}
         </div>
       )}
-      {talk?.description && <p className="desc26">{talk.description}</p>}
+      {description && <p className="desc26">{description}</p>}
     </div>
   );
 
-  const others = day
-    ? day.entries.flatMap((e) => (e.kind === "talk" && e.slug !== slug && summaries[e.slug] ? [e] : []))
-    : [];
+  const others = listing.filter((l) => l.slug !== slug);
 
-  const aside = day ? (
+  const aside = others.length > 0 ? (
     <div>
-      <h3>Also on the {day.title.replace(/ of .*/, "")}</h3>
-      {others.map((e) => (
-        <Link key={e.slug} href={talkHref(2026, e)} className="mini">
-          {e.speakers[0]?.photo ? <img src={e.speakers[0].photo} alt="" /> : <span />}
+      <h3>More from 2026</h3>
+      {others.map((l) => (
+        <Link key={l.slug} href={talkHref(2026, l)} className="mini">
+          {l.talk?.speakers[0]?.photo ? <img src={l.talk.speakers[0].photo} alt="" /> : <span />}
           <span>
-            <span className="ti">{e.title}</span>
+            <span className="ti">{l.title}</span>
             <span className="by">
-              {speakerLine(e)} ᛫ {formatDuration(summaries[e.slug].duration)}{" "}
-              {e.videoId && <WatchedWord videoId={e.videoId} />}
+              {l.by && `${l.by} ᛫ `}{formatDuration(l.video.duration)}{" "}
+              <WatchedWord videoId={l.video.id} />
             </span>
           </span>
         </Link>
@@ -97,7 +94,7 @@ export default async function Watch2026({
           meta={meta}
           aside={aside}
           pendingText="No transcript yet."
-          poster={mine.thumbnail ?? undefined}
+          poster={mine.video.thumbnail ?? undefined}
         />
       </div>
     </div>
