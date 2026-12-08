@@ -1,10 +1,8 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getListing, formatDuration, talkHref } from "@/lib/goatmire";
+import { getListing } from "@/lib/goatmire";
 import { loadWatchVideo } from "@/lib/goatmire-video";
 import { Header26, Temperature } from "@/components/goatmire/chrome";
 import { Watch } from "@/components/goatmire/watch";
-import { WatchedWord } from "@/components/goatmire/watched";
 
 export const revalidate = 60;
 
@@ -62,26 +60,6 @@ export default async function Watch2026({
     </div>
   );
 
-  const others = listing.filter((l) => l.slug !== slug);
-
-  const aside = others.length > 0 ? (
-    <div>
-      <h3>More from 2026</h3>
-      {others.map((l) => (
-        <Link key={l.slug} href={talkHref(2026, l)} className="mini">
-          {l.talk?.speakers[0]?.photo ? <img src={l.talk.speakers[0].photo} alt="" /> : <span />}
-          <span>
-            <span className="ti">{l.title}</span>
-            <span className="by">
-              {l.by && `${l.by} ᛫ `}{formatDuration(l.video.duration)}{" "}
-              <WatchedWord videoId={l.video.id} />
-            </span>
-          </span>
-        </Link>
-      ))}
-    </div>
-  ) : null;
-
   return (
     <div className="y26 page26 watch26">
       <Temperature />
@@ -92,7 +70,6 @@ export default async function Watch2026({
           startTime={t ? Number(t) : undefined}
           dialect="y26"
           meta={meta}
-          aside={aside}
           pendingText="No transcript yet."
           poster={mine.video.thumbnail ?? undefined}
         />

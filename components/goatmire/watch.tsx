@@ -102,7 +102,8 @@ export function Watch({
   startTime?: number;
   dialect: "y25" | "y26";
   meta: React.ReactNode;
-  aside: React.ReactNode;
+  /** Optional column beside the video; without it the video has the full width. */
+  aside?: React.ReactNode;
   pendingText: string;
   poster?: string;
 }) {
@@ -179,7 +180,7 @@ export function Watch({
   const named = (s: string) => s.length > 2; // bare diarization labels stay unnamed
 
   return (
-    <div className={`g-watch is-${dialect}`}>
+    <div className={`g-watch is-${dialect}${aside ? "" : " solo"}`}>
       <div className="g-main">
         <div className="g-player">
           <BoldPlayer
@@ -222,7 +223,7 @@ export function Watch({
           )}
         </section>
       </div>
-      <aside className="g-aside">{aside}</aside>
+      {aside && <aside className="g-aside">{aside}</aside>}
     </div>
   );
 }
