@@ -303,18 +303,25 @@ function words(text: string): string[] {
 
 /**
  * Bold names a video "title-speaker" in its own links, and that is the form
- * people copy. Such an address leads to the talk's page here:
- * - by Bold's slug or id, for any video Bold lists;
- * - by the talk's slug followed by its speakers' names, which also covers a
- *   talk whose recording is still private.
+ * people copy. Both names for a talk work: Bold's leads to the page here.
+ * - Any video Bold lists is found by Bold's slug or id.
+ * - A recording that is still private is not listed, so its Bold slug is
+ *   worked out from the talk: its title and speakers as Bold would write
+ *   them ("Nerves 2.0 - Frank Hunleth" → nerves-20-frank-hunleth), or the
+ *   slug here followed by the speakers' names. A trailing "-2" that Bold adds
+ *   to a replaced recording is ignored.
  */
 function alias(year: Year, slug: string, known: Listed[]): string | null {
   const listed = known.find((l) => l.video.boldSlug === slug || l.video.id === slug || l.video.uuid === slug);
   if (listed) return listed.slug;
+  const asked = slug.replace(/-\d+$/, "");
+  const squash = (text: string) => words(text).join("");
   for (const t of talks(year)) {
-    if (!slug.startsWith(`${t.slug}-`)) continue;
+    const credits = [speakerLine(t), ...t.speakers.map((s) => s.name), t.speakers.map((s) => s.name).join(" ")];
+    if (credits.some((c) => squash(`${t.title} ${c}`) === squash(asked))) return t.slug;
+    if (!asked.startsWith(`${t.slug}-`)) continue;
     const names = new Set(t.speakers.flatMap((s) => words(s.name)));
-    const rest = slug.slice(t.slug.length + 1).split("-").filter(Boolean);
+    const rest = asked.slice(t.slug.length + 1).split("-").filter(Boolean);
     if (rest.length > 0 && rest.every((w) => names.has(w))) return t.slug;
   }
   return null;
