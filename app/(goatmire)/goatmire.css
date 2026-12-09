@@ -172,6 +172,11 @@ html, body { background: #000; }
 .y25 .g-lines p.now .ts { color: #ff4dff; }
 .y25 .g-ghost i { background: rgba(255,255,255,.07); }
 .g-pending { font-size: 16px; color: #999; }
+/* A talk that is not out yet: its thumbnail, dimmed, under the words. */
+.g-notyet img { object-fit: cover; filter: brightness(.35); }
+.g-notyet p { display: flex; align-items: center; justify-content: center; text-align: center; padding: 0 20px; font-size: clamp(24px, 4vw, 44px); color: #fff; letter-spacing: .01em; }
+.y25 .g-notyet p { font-family: var(--eco); font-weight: 700; }
+.y26 .g-notyet p { font-family: var(--pop); font-weight: 200; }
 .y25 .g-aside .sidehd { font-family: var(--eco); font-size: 24px; color: var(--dusk); margin-bottom: 12px; }
 .up { display: grid; grid-template-columns: 132px 1fr; gap: 12px; padding: 8px; margin: 0 -8px; border-radius: 7px; transition: background .2s; }
 .up:hover { background: rgba(255,255,255,.04); }
