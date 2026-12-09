@@ -1,4 +1,4 @@
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { findPage } from "@/lib/goatmire";
 import { loadWatchVideo } from "@/lib/goatmire-video";
 import { Header26, Temperature } from "@/components/goatmire/chrome";
@@ -16,7 +16,7 @@ function summary(text?: string | null): string | undefined {
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const page = await findPage(2026, slug);
-  if (!page) return { title: "2026" };
+  if (!page || page.moved !== undefined) return { title: "2026" };
   const mine = page.out ?? page.pending;
   const title = mine.by ? `${mine.title}, ${mine.by}` : mine.title;
   const description = summary(mine.talk?.description) ?? "Goatmire 2026, Varbergs Teater.";
@@ -44,6 +44,8 @@ export default async function Watch2026({
   const { t } = await searchParams;
   const page = await findPage(2026, slug);
   if (!page) notFound();
+  // Bold's own form of the address leads to the talk's page here.
+  if (page.moved !== undefined) redirect(`/2026/${page.moved}${t ? `?t=${encodeURIComponent(t)}` : ""}`);
   const mine = page.out ?? page.pending;
   // Only a talk that is out has a video to load.
   const video = page.out ? await loadWatchVideo(page.out.video.uuid) : null;
