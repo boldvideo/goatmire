@@ -107,6 +107,8 @@ export interface VideoSummary {
   duration: number;
   thumbnail: string | null;
   publishedAt?: string | null;
+  /** Bold's own slug for the video ("title-speaker") */
+  boldSlug?: string | null;
 }
 
 /**
@@ -131,11 +133,12 @@ export const getPublished = unstable_cache(
         duration: v.duration ?? 0,
         thumbnail: v.thumbnail ?? null,
         publishedAt: (v as unknown as { publishedAt?: string | null }).publishedAt ?? null,
+        boldSlug: v.slug ?? null,
       };
     }
     return out;
   },
-  ["goatmire-published-v2"],
+  ["goatmire-published-v3"],
   { revalidate: 60 }
 );
 
@@ -271,11 +274,19 @@ export interface Pending {
 export async function findPage(
   year: Year,
   slug: string
-): Promise<{ out: Listed; pending?: undefined } | { out?: undefined; pending: Pending } | null> {
+): Promise<
+  | { out: Listed; pending?: undefined; moved?: undefined }
+  | { out?: undefined; pending: Pending; moved?: undefined }
+  | { out?: undefined; pending?: undefined; moved: string }
+  | null
+> {
   const out = (await getListing(year)).find((l) => l.slug === slug);
   if (out) return { out };
-  const scheduled = (await getListing(year, true)).find((l) => l.slug === slug);
+  const known = await getListing(year, true);
+  const scheduled = known.find((l) => l.slug === slug);
   if (scheduled) return { pending: scheduled };
+  const moved = alias(year, slug, known);
+  if (moved) return { moved };
   const talk = talks(year).find((t) => t.slug === slug);
   if (talk) {
     const video = talk.uuid ? await getUnpublished(talk.uuid) : null;
@@ -283,6 +294,29 @@ export async function findPage(
   }
   const extra = PROGRAMMES[year].extras?.find((x) => x.slug === slug);
   if (extra) return { pending: { slug, title: extra.title, by: "", talk: null, video: await getUnpublished(extra.uuid) } };
+  return null;
+}
+
+function words(text: string): string[] {
+  return text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/ł/g, "l").split(/[^a-z0-9]+/).filter(Boolean);
+}
+
+/**
+ * Bold names a video "title-speaker" in its own links, and that is the form
+ * people copy. Such an address leads to the talk's page here:
+ * - by Bold's slug or id, for any video Bold lists;
+ * - by the talk's slug followed by its speakers' names, which also covers a
+ *   talk whose recording is still private.
+ */
+function alias(year: Year, slug: string, known: Listed[]): string | null {
+  const listed = known.find((l) => l.video.boldSlug === slug || l.video.id === slug || l.video.uuid === slug);
+  if (listed) return listed.slug;
+  for (const t of talks(year)) {
+    if (!slug.startsWith(`${t.slug}-`)) continue;
+    const names = new Set(t.speakers.flatMap((s) => words(s.name)));
+    const rest = slug.slice(t.slug.length + 1).split("-").filter(Boolean);
+    if (rest.length > 0 && rest.every((w) => names.has(w))) return t.slug;
+  }
   return null;
 }
 
