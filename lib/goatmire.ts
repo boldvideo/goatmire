@@ -173,11 +173,15 @@ function splitTitle(title: string): { title: string; by: string } {
  * speaker's name ending the video title, so a replaced recording still finds
  * its talk. A video the JSON knows nothing about is listed all the same.
  */
-async function resolve(year: Year): Promise<{ bySlug: Record<string, VideoSummary>; loose: VideoSummary[] }> {
+async function resolve(
+  year: Year,
+  withScheduled = false
+): Promise<{ bySlug: Record<string, VideoSummary>; loose: VideoSummary[] }> {
   // Checked per request, outside the cache: a video scheduled for later stays
   // hidden until its publish date passes, then appears by itself.
+  // withScheduled also lets through the ones still waiting for their date.
   const published = Object.fromEntries(
-    Object.entries(await getPublished()).filter(([, v]) => isReleased(v.publishedAt))
+    Object.entries(await getPublished()).filter(([, v]) => withScheduled || isReleased(v.publishedAt))
   );
   // Ids the JSON pins to a talk are never handed to another one. A returning
   // speaker's older talk must never fill a new slot.
@@ -231,8 +235,8 @@ export interface Listed {
 }
 
 /** Everything out for a year in Bold's publish-date order, first published first. */
-export async function getListing(year: Year): Promise<Listed[]> {
-  const { bySlug, loose } = await resolve(year);
+export async function getListing(year: Year, withScheduled = false): Promise<Listed[]> {
+  const { bySlug, loose } = await resolve(year, withScheduled);
   const out: Listed[] = [];
   for (const t of talks(year)) {
     const video = bySlug[t.slug];
@@ -246,6 +250,40 @@ export async function getListing(year: Year): Promise<Listed[]> {
   // No date only happens for unpublished talks in preview; they go last.
   const at = (l: Listed) => l.video.publishedAt ?? "9999";
   return out.sort((a, b) => at(a).localeCompare(at(b)));
+}
+
+/** An address that exists but has nothing to play yet. */
+export interface Pending {
+  slug: string;
+  title: string;
+  by: string;
+  talk: TalkEntry | null;
+  /** Known when Bold already has the video, scheduled or still private. */
+  video: VideoSummary | null;
+}
+
+/**
+ * What lives at /<year>/<slug>. A video that is out plays. One that is
+ * scheduled, or a talk whose recording is not public yet, gets a "Not
+ * published yet" page with its title and thumbnail, so the link can be checked
+ * and shared ahead of time. Anything else does not exist.
+ */
+export async function findPage(
+  year: Year,
+  slug: string
+): Promise<{ out: Listed; pending?: undefined } | { out?: undefined; pending: Pending } | null> {
+  const out = (await getListing(year)).find((l) => l.slug === slug);
+  if (out) return { out };
+  const scheduled = (await getListing(year, true)).find((l) => l.slug === slug);
+  if (scheduled) return { pending: scheduled };
+  const talk = talks(year).find((t) => t.slug === slug);
+  if (talk) {
+    const video = talk.uuid ? await getUnpublished(talk.uuid) : null;
+    return { pending: { slug, title: talk.title, by: speakerLine(talk), talk, video } };
+  }
+  const extra = PROGRAMMES[year].extras?.find((x) => x.slug === slug);
+  if (extra) return { pending: { slug, title: extra.title, by: "", talk: null, video: await getUnpublished(extra.uuid) } };
+  return null;
 }
 
 export function formatDuration(seconds: number): string {

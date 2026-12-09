@@ -1,9 +1,10 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getListing, formatDuration, talkHref } from "@/lib/goatmire";
+import { findPage, getListing, formatDuration, talkHref } from "@/lib/goatmire";
 import { loadWatchVideo } from "@/lib/goatmire-video";
 import { Header25 } from "@/components/goatmire/chrome";
 import { Watch } from "@/components/goatmire/watch";
+import { NotYet } from "@/components/goatmire/not-yet";
 import { Watched } from "@/components/goatmire/watched";
 
 export const revalidate = 60;
@@ -16,18 +17,21 @@ function summary(text?: string | null): string | undefined {
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const mine = (await getListing(2025)).find((l) => l.slug === slug);
-  if (!mine) return { title: "2025" };
+  const page = await findPage(2025, slug);
+  if (!page) return { title: "2025" };
+  const mine = page.out ?? page.pending;
   const title = mine.by ? `${mine.title}, ${mine.by}` : mine.title;
   const description = summary(mine.talk?.description) ?? "Goatmire Elixir 2025, Varbergs Teater.";
   // Lars designed a card for every 2025 talk; that is the share image.
-  const thumb = mine.video.thumbnail;
+  const thumb = mine.video?.thumbnail;
   const images = thumb ? [{ url: thumb, width: 1280, height: 720, alt: title }] : undefined;
   return {
     title,
     description,
     openGraph: { title, description, type: "video.other", images },
     twitter: { card: "summary_large_image", title, description, images: thumb ? [thumb] : undefined },
+    // A page that only says "Not published yet" stays out of search results.
+    robots: page.pending ? { index: false } : undefined,
   };
 }
 
@@ -40,11 +44,12 @@ export default async function Watch2025({
 }) {
   const { slug } = await params;
   const { t } = await searchParams;
-  const listing = await getListing(2025);
-  const mine = listing.find((l) => l.slug === slug);
-  if (!mine) notFound(); // nothing out in Bold for this address
-  const video = await loadWatchVideo(mine.video.uuid);
-  const description = video.description || mine.talk?.description;
+  const page = await findPage(2025, slug);
+  if (!page) notFound();
+  const mine = page.out ?? page.pending;
+  // Only a talk that is out has a video to load.
+  const video = page.out ? await loadWatchVideo(page.out.video.uuid) : null;
+  const description = video?.description || mine.talk?.description;
 
   const meta = (
     <div className="wmeta25">
@@ -54,6 +59,16 @@ export default async function Watch2025({
     </div>
   );
 
+  if (!video) {
+    return (
+      <div className="y25 page25">
+        <Header25 />
+        <NotYet dialect="y25" thumbnail={mine.video?.thumbnail} meta={meta} />
+      </div>
+    );
+  }
+
+  const listing = await getListing(2025);
   const aside = (
     <div>
       <div className="sidehd">All talks</div>
