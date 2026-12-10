@@ -26,8 +26,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const url = `/2025/${slug}`;
   // Lars's own thumbnail is the share image, served from this host so a
   // scraper never has to reach a second one (see share.jpg/route.ts).
-  const sized = mine.video?.thumbnail ? SHARE_SIZE : {};
-  const images = [{ url: `${url}/share.jpg`, alt: title, ...sized }];
+  const images = [{ url: `${url}/share.jpg`, alt: title, ...SHARE_SIZE, type: "image/jpeg" }];
   return {
     title,
     description,

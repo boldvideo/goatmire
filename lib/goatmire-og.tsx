@@ -53,28 +53,33 @@ export const SHARE_SIZE = { width: 1280, height: 720 };
  * scrapers time out on those (LinkedIn then caches "no image" for a week) and
  * WhatsApp drops previews over ~600 KB. A same-origin image is also one less
  * host for a scraper to trip on. If the thumbnail is missing or its host is
- * down, the edition card stands in.
+ * down, the edition card stands in, cut to the same size.
  */
 export async function talkShareImage(thumbnail: string | null | undefined, fallback: () => Promise<Response>): Promise<Response> {
+  let source: ArrayBuffer | null = null;
   if (thumbnail) {
     try {
       const res = await fetch(thumbnail, { signal: AbortSignal.timeout(8000) });
-      if (res.ok) {
-        const jpeg = await sharp(Buffer.from(await res.arrayBuffer()))
-          .resize(SHARE_SIZE.width, SHARE_SIZE.height, { fit: "cover" })
-          .flatten({ background: "#000" })
-          .jpeg({ quality: 86, mozjpeg: true })
-          .toBuffer();
-        return new Response(new Uint8Array(jpeg), {
-          headers: {
-            "content-type": "image/jpeg",
-            "cache-control": "public, max-age=300, s-maxage=3600, stale-while-revalidate=86400",
-          },
-        });
-      }
+      if (res.ok) source = await res.arrayBuffer();
     } catch {
       // fall through to the edition card
     }
   }
-  return fallback();
+  const fromThumbnail = source !== null;
+  source ??= await (await fallback()).arrayBuffer();
+  // Either way the result is what the meta tags promise: a 1280×720 JPEG.
+  const jpeg = await sharp(Buffer.from(source))
+    .resize(SHARE_SIZE.width, SHARE_SIZE.height, { fit: "cover" })
+    .flatten({ background: "#000" })
+    .jpeg({ quality: 86, mozjpeg: true })
+    .toBuffer();
+  return new Response(new Uint8Array(jpeg), {
+    headers: {
+      "content-type": "image/jpeg",
+      // A stand-in card is cached briefly so the real thumbnail returns soon.
+      "cache-control": fromThumbnail
+        ? "public, max-age=300, s-maxage=3600, stale-while-revalidate=86400"
+        : "public, max-age=60, s-maxage=300",
+    },
+  });
 }
