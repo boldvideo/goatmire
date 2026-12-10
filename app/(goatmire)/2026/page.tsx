@@ -7,7 +7,8 @@ export const revalidate = 60;
 export const metadata = {
   title: "2026",
   description: "Goatmire 2026, September 28th to October 3rd, Varberg.",
-  openGraph: { title: "Goatmire 2026", description: "Goatmire 2026, September 28th to October 3rd, Varberg." },
+  alternates: { canonical: "/2026" },
+  openGraph: { title: "Goatmire 2026", description: "Goatmire 2026, September 28th to October 3rd, Varberg.", url: "/2026", siteName: "Goatmire", type: "website" },
 };
 
 export default async function Index2026() {

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { SHARE_SIZE } from "@/lib/goatmire-og";
 import { findPage, getListing, formatDuration, talkHref } from "@/lib/goatmire";
 import { loadWatchVideo } from "@/lib/goatmire-video";
 import { Header25 } from "@/components/goatmire/chrome";
@@ -22,14 +23,17 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const mine = page.out ?? page.pending;
   const title = mine.by ? `${mine.title}, ${mine.by}` : mine.title;
   const description = summary(mine.talk?.description) ?? "Goatmire Elixir 2025, Varbergs Teater.";
-  // Lars designed a card for every 2025 talk; that is the share image.
-  const thumb = mine.video?.thumbnail;
-  const images = thumb ? [{ url: thumb, width: 1280, height: 720, alt: title }] : undefined;
+  const url = `/2025/${slug}`;
+  // Lars's own thumbnail is the share image, served from this host so a
+  // scraper never has to reach a second one (see share.jpg/route.ts).
+  const sized = mine.video?.thumbnail ? SHARE_SIZE : {};
+  const images = [{ url: `${url}/share.jpg`, alt: title, ...sized }];
   return {
     title,
     description,
-    openGraph: { title, description, type: "video.other", images },
-    twitter: { card: "summary_large_image", title, description, images: thumb ? [thumb] : undefined },
+    alternates: { canonical: url },
+    openGraph: { title, description, url, siteName: "Goatmire", type: "video.other", images },
+    twitter: { card: "summary_large_image", title, description, images },
     // A page that only says "Not published yet" stays out of search results.
     robots: page.pending ? { index: false } : undefined,
   };
