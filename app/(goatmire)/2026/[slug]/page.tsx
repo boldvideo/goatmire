@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { SHARE_SIZE } from "@/lib/goatmire-og";
 import { findPage } from "@/lib/goatmire";
 import { loadWatchVideo } from "@/lib/goatmire-video";
 import { Header26, Temperature } from "@/components/goatmire/chrome";
@@ -20,14 +21,16 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const mine = page.out ?? page.pending;
   const title = mine.by ? `${mine.title}, ${mine.by}` : mine.title;
   const description = summary(mine.talk?.description) ?? "Goatmire 2026, Varbergs Teater.";
-  // Lars's own thumbnail is the share image.
-  const thumb = mine.video?.thumbnail;
-  const images = thumb ? [{ url: thumb, width: 1280, height: 720, alt: title }] : undefined;
+  const url = `/2026/${slug}`;
+  // Lars's own thumbnail is the share image, served from this host so a
+  // scraper never has to reach a second one (see share.jpg/route.ts).
+  const images = [{ url: `${url}/share.jpg`, alt: title, ...SHARE_SIZE, type: "image/jpeg" }];
   return {
     title,
     description,
-    openGraph: { title, description, type: "video.other", images },
-    twitter: { card: "summary_large_image", title, description, images: thumb ? [thumb] : undefined },
+    alternates: { canonical: url },
+    openGraph: { title, description, url, siteName: "Goatmire", type: "video.other", images },
+    twitter: { card: "summary_large_image", title, description, images },
     // A page that only says "Not published yet" stays out of search results.
     robots: page.pending ? { index: false } : undefined,
   };

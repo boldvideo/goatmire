@@ -7,7 +7,8 @@ export const revalidate = 60;
 export const metadata = {
   title: "2025",
   description: "Goatmire Elixir & NervesConf EU, 10–12 September 2025, Varbergs Teater. Every talk.",
-  openGraph: { title: "Goatmire Elixir & NervesConf EU 2025", description: "10–12 September 2025, Varbergs Teater. Every talk." },
+  alternates: { canonical: "/2025" },
+  openGraph: { title: "Goatmire Elixir & NervesConf EU 2025", description: "10–12 September 2025, Varbergs Teater. Every talk.", url: "/2025", siteName: "Goatmire", type: "website" },
 };
 
 export default async function Index2025() {

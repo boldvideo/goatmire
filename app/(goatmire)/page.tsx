@@ -3,6 +3,16 @@ import { getListing } from "@/lib/goatmire";
 import { Logo26 } from "@/components/goatmire/chrome";
 
 export const revalidate = 60;
+export const metadata = {
+  alternates: { canonical: "/" },
+  openGraph: {
+    siteName: "Goatmire",
+    type: "website",
+    title: "Goatmire videos",
+    description: "Talks from Goatmire, recorded at Varbergs Teater, Varberg.",
+    url: "/",
+  },
+};
 
 export default async function Threshold() {
   const [listed25, listed26] = await Promise.all([getListing(2025), getListing(2026)]);
