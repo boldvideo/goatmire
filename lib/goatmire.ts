@@ -170,10 +170,21 @@ function splitTitle(title: string): { title: string; by: string } {
 }
 
 /**
+ * Whether a Bold title ("Title - Speaker & Speaker") names exactly these
+ * speakers, in any order and however their shared surname is written.
+ */
+function credits(title: string, speakers: string[]): boolean {
+  const named = new Set(speakers.flatMap(words));
+  const by = words(splitTitle(title).by).filter((w) => w !== "and");
+  if (by.length > 0 && by.every((w) => named.has(w)) && Array.from(named).every((w) => by.includes(w))) return true;
+  return speakers.length === 1 && title.toLowerCase().endsWith(speakers[0].toLowerCase());
+}
+
+/**
  * What Bold has out for an edition. A video belongs to the edition it was
  * published during. The JSON only decorates a video (speaker, photo,
  * description, a readable URL): it is joined by id, or failing that by the
- * speaker's name ending the video title, so a replaced recording still finds
+ * speakers credited in the video title, so a replaced recording still finds
  * its talk. A video the JSON knows nothing about is listed all the same.
  */
 async function resolve(
@@ -201,8 +212,8 @@ async function resolve(
   });
 
   const bySlug: Record<string, VideoSummary> = {};
-  const items: Array<{ slug: string; uuid?: string; speaker?: string }> = [
-    ...talks(year).map((t) => ({ slug: t.slug, uuid: t.uuid, speaker: t.speakers[0]?.name })),
+  const items: Array<{ slug: string; uuid?: string; speakers?: string[] }> = [
+    ...talks(year).map((t) => ({ slug: t.slug, uuid: t.uuid, speakers: t.speakers.map((s) => s.name) })),
     ...(PROGRAMMES[year].extras ?? []).map((x) => ({ slug: x.slug, uuid: x.uuid })),
   ];
   // Behind deployment protection only: show unpublished talks for review.
@@ -214,8 +225,8 @@ async function resolve(
   }
   const used = new Set<string>();
   for (const t of unmatched) {
-    const speaker = t.speaker?.toLowerCase();
-    const hit = speaker ? free.find((v) => !used.has(v.uuid) && v.title.toLowerCase().endsWith(speaker)) : undefined;
+    const names = t.speakers ?? [];
+    const hit = names.length ? free.find((v) => !used.has(v.uuid) && credits(v.title, names)) : undefined;
     if (hit) {
       used.add(hit.uuid);
       bySlug[t.slug] = hit;
