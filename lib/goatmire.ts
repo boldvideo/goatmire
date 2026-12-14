@@ -29,6 +29,8 @@ export interface TalkEntry {
   videoId?: string | null;
   /** Bold internal id; what the server fetches by */
   uuid?: string;
+  /** Bold's thumbnail, for the page before the publish date: Bold serves nothing for the video until then */
+  thumbnail?: string;
 }
 
 export interface Extra {
@@ -170,22 +172,11 @@ function splitTitle(title: string): { title: string; by: string } {
 }
 
 /**
- * Whether a Bold title ("Title - Speaker & Speaker") names exactly these
- * speakers, in any order and however their shared surname is written.
- */
-function credits(title: string, speakers: string[]): boolean {
-  const named = new Set(speakers.flatMap(words));
-  const by = words(splitTitle(title).by).filter((w) => w !== "and");
-  if (by.length > 0 && by.every((w) => named.has(w)) && Array.from(named).every((w) => by.includes(w))) return true;
-  return speakers.length === 1 && title.toLowerCase().endsWith(speakers[0].toLowerCase());
-}
-
-/**
  * What Bold has out for an edition. A video belongs to the edition it was
  * published during. The JSON only decorates a video (speaker, photo,
- * description, a readable URL): it is joined by id, or failing that by the
- * speakers credited in the video title, so a replaced recording still finds
- * its talk. A video the JSON knows nothing about is listed all the same.
+ * description, a readable URL) and is joined to it by Bold's id, nothing
+ * else. A video the JSON knows nothing about is listed all the same, under
+ * its Bold id and title.
  */
 async function resolve(
   year: Year,
@@ -212,30 +203,21 @@ async function resolve(
   });
 
   const bySlug: Record<string, VideoSummary> = {};
-  const items: Array<{ slug: string; uuid?: string; speakers?: string[] }> = [
-    ...talks(year).map((t) => ({ slug: t.slug, uuid: t.uuid, speakers: t.speakers.map((s) => s.name) })),
+  const items: Array<{ slug: string; uuid?: string }> = [
+    ...talks(year).map((t) => ({ slug: t.slug, uuid: t.uuid })),
     ...(PROGRAMMES[year].extras ?? []).map((x) => ({ slug: x.slug, uuid: x.uuid })),
   ];
   // Behind deployment protection only: show unpublished talks for review.
   const preview = process.env.GOATMIRE_SHOW_UNPUBLISHED === "1";
-  const unmatched: typeof items = [];
   for (const t of items) {
-    if (t.uuid && published[t.uuid]) bySlug[t.slug] = published[t.uuid];
-    else unmatched.push(t);
-  }
-  const used = new Set<string>();
-  for (const t of unmatched) {
-    const names = t.speakers ?? [];
-    const hit = names.length ? free.find((v) => !used.has(v.uuid) && credits(v.title, names)) : undefined;
-    if (hit) {
-      used.add(hit.uuid);
-      bySlug[t.slug] = hit;
-    } else if (preview && t.uuid) {
+    if (!t.uuid) continue;
+    if (published[t.uuid]) bySlug[t.slug] = published[t.uuid];
+    else if (preview) {
       const v = await getUnpublished(t.uuid);
       if (v) bySlug[t.slug] = v;
     }
   }
-  return { bySlug, loose: free.filter((v) => !used.has(v.uuid)) };
+  return { bySlug, loose: free };
 }
 
 export interface Listed {
@@ -300,7 +282,11 @@ export async function findPage(
   if (moved) return { moved };
   const talk = talks(year).find((t) => t.slug === slug);
   if (talk) {
-    const video = talk.uuid ? await getUnpublished(talk.uuid) : null;
+    const video =
+      (talk.uuid ? await getUnpublished(talk.uuid) : null) ??
+      (talk.uuid && talk.thumbnail
+        ? { id: talk.videoId ?? talk.uuid, uuid: talk.uuid, title: talk.title, duration: 0, thumbnail: talk.thumbnail }
+        : null);
     return { pending: { slug, title: talk.title, by: speakerLine(talk), talk, video } };
   }
   const extra = PROGRAMMES[year].extras?.find((x) => x.slug === slug);
