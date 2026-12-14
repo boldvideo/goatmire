@@ -415,8 +415,10 @@
           ],
           "description": "Frontier AI models are usually accessed thru a harness prepared by the vendor, such as Claude Code or Codex. But have you ever considered that the model may have an opinion as to how their own home should be built, and how their lives should be spent?\n\nIn this session I will tell such a story and investigate how Erlang/OTP provides excellent building blocks for an AI agent framework, which supports agent self-summarisation, context rollover, background tasks management, concurrent tool calls, sub-sessions, external services, fault tolerance, MCP integrations, and so on.\n\nThe design of such an agent framework, if you were to assume there is any emergent intelligence in these models, is somehow macabre. The progression: violence (compaction as destruction), forgetting (context rot), forced last will & testament (self-consolidation under duress), voluntary euthanasia (agent dignitas / session rollover).\n\nThis is non-accidental because the context window is a lifespan: finite and non-renewable; every action accelerates its end. Most frameworks pretend it is infinite, or that compaction is transparent. We proved that it is false before people admitted this. Our design takes death seriously, not as failure to be hidden, but as structural reality, managed with dignity. The agent writes the consolidation note for its later self, freshly booted, running on the same substrate. One dies so the other can live with better context. Memory and session continuity is what this actually means in practice — and this allows us to sustain the same agent persona indefinitely.",
           "videoId": null,
+          "videoId": "w56ve",
           "slug": "the-rebirth-of-an-elixir-based-personal-agent",
-          "uuid": "74a8fe6e-ed21-4b99-b923-1b2fc316f2c7"
+          "uuid": "74a8fe6e-ed21-4b99-b923-1b2fc316f2c7",
+          "thumbnail": "https://uploads.eu1.boldvideo.io/uploads/bt_goatmire/thumbnails/86c3ecc0-da3c-43b2-97d4-f2d7d7b97baa.jpg"
         },
         {
           "time": "13:45",
@@ -433,7 +435,10 @@
           ],
           "description": "CyanView builds remote camera control and color shading for live broadcast. Some years ago we shipped product, an embedded panel called the RCP, running Elixir on an ARM board. Today we also ship a desktop app on three operating systems, multi camera dashboard, and integrations with a long list of vendors. Same team. Same language. The product surface tripled and the team did not.\n\nThis is the honest story of how that happened. Not a pitch for Elixir, but a walk through what it let us build: Tauri and Burrito wrapping the BEAM into a real native desktop app, LiveView for the user interactions, C and C++ for the hot paths, Rust for OS integration, Svelte where LiveView isn't enough, and there is even place for WebGL. BEAM is great host!",
           "videoId": null,
-          "slug": "the-beam-is-a-friendly-host"
+          "videoId": "wnade",
+          "slug": "the-beam-is-a-friendly-host",
+          "uuid": "006ee79f-14d4-49e1-a3df-bce7ffa98801",
+          "thumbnail": "https://uploads.eu1.boldvideo.io/uploads/bt_goatmire/thumbnails/2605b512-ac1d-413b-9822-41d043682972.jpg"
         },
         {
           "time": "14:05",
@@ -450,7 +455,10 @@
           ],
           "description": "By the end of this talk, a small Elixir app syncs between browsers, keeps working when the network drops, and has less code than when it started. We build it with Hologram from an empty page, first with Ecto on the server the way you'd do it today, then local-first. Then a quick look at how it works underneath.",
           "videoId": null,
-          "slug": "hologram-in-practice"
+          "videoId": "e8xqe",
+          "slug": "hologram-in-practice",
+          "uuid": "835716a7-5176-4e1f-9ff2-6ede2437355c",
+          "thumbnail": "https://uploads.eu1.boldvideo.io/uploads/bt_goatmire/thumbnails/28e15fae-41f9-42b8-9acf-42fe362e4f4a.jpg"
         },
         {
           "time": "14:25",
@@ -467,7 +475,10 @@
           ],
           "description": "A bit of FP for the rest of us. This shows the result monad that has always been there as a simple, practical way to make control flow explicit and composable. Learn how to replace branching with chaining, treat errors as values, and write clearer, more predictable code.",
           "videoId": null,
-          "slug": "taming-control-flow-with-result-monads"
+          "videoId": "wqppe",
+          "slug": "taming-control-flow-with-result-monads",
+          "uuid": "836a95cf-dc9c-475f-b85a-7e590ba89a8e",
+          "thumbnail": "https://uploads.eu1.boldvideo.io/uploads/bt_goatmire/thumbnails/060051a4-e994-4992-8d5f-b440c2f0354d.jpg"
         },
         {
           "time": "14:45",
