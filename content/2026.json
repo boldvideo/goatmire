@@ -605,8 +605,10 @@
             }
           ],
           "description": "A new UI toolkit for elixir emerges. Brief history of UIs and state management across popular/influential tech stacks. Exploring tradeoffs of UI architectures in respect to programming paradigms and how it shaped decisions behind Emerge (GUI) and Solve (State management) and why doesn't it resemble React or LiveView.",
-          "videoId": null,
-          "slug": "solve-state-and-gui-will-emerge"
+          "videoId": "egpdw",
+          "slug": "solve-state-and-gui-will-emerge",
+          "uuid": "1fdecc3c-bbc2-4823-aa1a-13316b3e6832",
+          "thumbnail": "https://uploads.eu1.boldvideo.io/uploads/bt_goatmire/thumbnails/69da0196-786a-43d0-a42c-b43092dd37af.jpg"
         },
         {
           "time": "09:55",
@@ -622,8 +624,10 @@
             }
           ],
           "description": "**How do you choose the right technology when the stakes are high and the clock is ticking?**\n At Maersk, our Energy Transition platform is building systems to help the company achieve its ambitious goal of net-zero greenhouse gas emissions by 2040. That means trying to move fast and delivering impactful solutions at a pace more often associated with startups than global enterprises.\n\nIn this talk, I’ll share how our teams became among the first at Maersk to adopt Elixir—a functional programming language that might seem like an unusual choice in a large enterprise. I’ll explain why Elixir fit our needs for speed, reliability, and developer happiness, and how practices like Extreme Programming shaped our decision. Along the way, I’ll reflect on my personal journey with Elixir, from discovering it in 2013 to bringing it back years later to help launch a new platform and deliver value quickly.\n\nFinally, I’ll cover the organisational hurdles we faced, questions about hiring, security, and tooling, and what it really takes to introduce a new technology in a company like Maersk. If you’re curious about how to balance innovation with pragmatism in a corporate setting, this session might be for you.",
-          "videoId": null,
-          "slug": "elixir-in-the-enterprise"
+          "videoId": "wykpw",
+          "slug": "elixir-in-the-enterprise",
+          "uuid": "26d38bb0-a22c-43dc-82e8-cb8f916091fe",
+          "thumbnail": "https://uploads.eu1.boldvideo.io/uploads/bt_goatmire/thumbnails/484d9a6d-b054-42ce-9779-58a2d0fb2870.jpg"
         },
         {
           "time": "10:15",
@@ -645,8 +649,10 @@
             }
           ],
           "description": "Picture this: you start a new role, eager to learn and contribute with your ideas, and your next task is to get familiar with the database setup, and you start seeing these massive PostgreSQL databases - 100TB, 200TB, 300TB…\n\nHow do you actually manage all this data? \nHow do you keep storage under control? \nAnd more important: how do you keep queries fast when you're dealing with hundreds of terabytes?\n\nHere's the reality: what works at 100GB completely breaks at this scale. \n\nWhen reading blog articles, the best practices, the \"how to\" guides, things seem straightforward, but when you start bending PostgreSQL limits, you will end up needing to question the most fundamental assumptions on about how PostgreSQL works.\n\nOver the last years, my team has been exploring the boundaries of what PostgreSQL can do and today I will share our findings with you (at least the ones I can!).",
-          "videoId": null,
-          "slug": "operational-hazards-of-managing-postgresql-dbs-over-100tb"
+          "videoId": "ekgxe",
+          "slug": "operational-hazards-of-managing-postgresql-dbs-over-100tb",
+          "uuid": "05444a8f-c057-4ab3-b8a2-a9fbcb1469df",
+          "thumbnail": "https://uploads.eu1.boldvideo.io/uploads/bt_goatmire/thumbnails/c54a8fe6-4486-4e9d-bf20-67e3e8d06634.jpg"
         },
         {
           "time": "11:25",
@@ -662,8 +668,10 @@
             }
           ],
           "description": "Cory Doctorow calls it Enshittification: the systematic demolition of platforms that exploit users and the businesses depending on them, until nobody is happy. Now the same corporations are training AI on our data and selling the results back to us.\n\nWe should stop playing along.\n\nThis talk is about taking back control: of our data, the protocols and the infrastructure we depend on. We'll go from the theory to concrete steps you can take: owning your data, choosing open protocols, self-hosting and building software that benefits society instead of shareholders.",
-          "videoId": null,
-          "slug": "a-rebels-guide-to-digital-independence"
+          "videoId": "e6r8e",
+          "slug": "a-rebels-guide-to-digital-independence",
+          "uuid": "bdda0cbc-6199-43f5-8624-40a79d7ffcc8",
+          "thumbnail": "https://uploads.eu1.boldvideo.io/uploads/bt_goatmire/thumbnails/6a1ada73-34cb-4b3e-8652-ff50a2a7fc99.jpg"
         },
         {
           "time": "11:45",
@@ -679,8 +687,10 @@
             }
           ],
           "description": "In physics, the observer effect means that measuring a system changes it. At (DNS) scale, the risk real: if you are careless, observability can eat scheduler time, memory, and attention that belong to answering queries — and even outright kill the patient. This talk is about the recent observability efforts around around our authoritative nameserver, and how we use telemetry, OpenMetrics, system tracing, and probabilistic structures so we can see what we need at millions of packets per second — while keeping observability from becoming a meaningful slice of server performance. We also treat cardinality and production tracing as problems you design for up front, not surprises you discover when the node is already unhappy.\n\nAt the core of our global DNS infrastructure lies erldns, a resilient Erlang authoritative nameserver. We recently rewrote its parent application to Elixir. Modernizing the codebase was one piece of work; another was deciding how much visibility we wanted and at what cost: data is gold, but mining it cannot cost more than the service it is meant to protect.\n\nAt millions of packets per second, naive patterns fail in predictable ways. High-cardinality labels are a well-known way to blow up memory; tracing on a busy node can do real damage if you use it like a dev laptop. There is an old, dark joke that always comes to my mind: \"The autopsy concluded that the cause of death was the autopsy\". We treat observability as powerful and dangerous precisely so our investigations never look like that.\n\nThis session walks through that operational picture: how we aggregate, sample, and expose metrics to OpenMetrics so reporting stays cheap at throughput; how we use probabilistic data structures (Count-Min Sketch, Quantile Sketch, etc) to estimate DDoS-ish signals; and how we approach cardinality and tracing as first-class design concerns, not afterthoughts.\n\nWe want to cover lessons on:\n\n- **Metrics that stay cheap:** Aggregation, sampling, and OpenMetrics\n- **Cardinality by design:** Why label dimensions explode, and where probabilistic structures fit\n- **Tracing without self-inflicted outages:** What makes tracing risky on loaded nodes",
-          "videoId": null,
-          "slug": "millions-of-packets-zero-panic"
+          "videoId": "wj9ke",
+          "slug": "millions-of-packets-zero-panic",
+          "uuid": "17333746-55e7-4dae-b13f-ba629c19d7df",
+          "thumbnail": "https://uploads.eu1.boldvideo.io/uploads/bt_goatmire/thumbnails/19830e8a-b178-4de6-b418-e0c48580430d.jpg"
         },
         {
           "time": "12:05",
