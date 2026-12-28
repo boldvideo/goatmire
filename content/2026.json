@@ -724,8 +724,10 @@
             }
           ],
           "description": "What has become of software engineering? How does it need to change from here? Is there such a thing as a perfect spec? Could your system be regenerated correctly every time the spec changes? Can your software system understand itself?\n\nWe will explore of the current state of Spec Driven Development and the idea of Regenerative Software as we tackle some of these burning questions...",
-          "videoId": null,
-          "slug": "a-phoenix-rises-from-the-ashes"
+          "videoId": "eb8qe",
+          "slug": "a-phoenix-rises-from-the-ashes",
+          "uuid": "945ca1ca-4bcc-4454-a6cb-dc29547144b3",
+          "thumbnail": "https://uploads.eu1.boldvideo.io/uploads/bt_goatmire/thumbnails/e1b1b83c-cf5e-4869-afb5-950f0bac9760.jpg"
         },
         {
           "time": "14:00",
@@ -741,8 +743,10 @@
             }
           ],
           "description": "Elixir has a great set of tools for integrating mapping features into our applications. The best part is that it is surprisingly simple to do so!\n\nIn a bid to demystify the world of mapping with Elixir, we will use libraries from Hex.pm and the amazing open source mapping ecosystem to live-demo:\n\n* creating customized maps using OpenStreetmap data\n* self-hosting those maps using a one-liner Plug\n* add custom data to maps from your preferred database\n* real-time, multi-user map interactions with Phoenix Channels\n* fetch and process data from online GIS portals (e.g. POIs, street addresses, land parcels)\n\nNo prior experience with maps or GIS is assumed or required, and the demo app will be made available as open source.",
-          "videoId": null,
-          "slug": "maps"
+          "videoId": "wzvpw",
+          "slug": "maps",
+          "uuid": "47b0b1b7-c877-40ae-9764-511d0e0ad4c7",
+          "thumbnail": "https://uploads.eu1.boldvideo.io/uploads/bt_goatmire/thumbnails/b3b8cbc3-3343-4ae2-ad06-792214b454ed.jpg"
         },
         {
           "time": "14:40",
@@ -764,8 +768,10 @@
             }
           ],
           "description": "Last year, Zach presented us with a fictional time machine. This year, he delivers a real one.",
-          "videoId": null,
-          "slug": "time-travel-for-normies"
+          "videoId": "exj6e",
+          "slug": "time-travel-for-normies",
+          "uuid": "760a062a-9b73-4b54-aaf3-0442ad4587ee",
+          "thumbnail": "https://uploads.eu1.boldvideo.io/uploads/bt_goatmire/thumbnails/c4836f24-6887-457c-8521-e7f6f6c6849e.jpg"
         },
         {
           "time": "15:35",
@@ -787,8 +793,10 @@
             }
           ],
           "description": "There rests a legendary artifact —an anti-fragile defensive superweapon— a software — crafted deep within the fallen temple of Basho by the hands of Erlang masters, dozens strong. And from their grit & skilled consensus, a balance was formed— a strategy — a circularity— a Ring. And within that Ring, truth found stability. And from that truth, data was gifted a last bastion; a resilient heaven. Yet, as history tends to treat valuable armaments, its existence has been obfuscated by the noise of imitators and their inaccuracies. \n\nIts name? You may have heard it whispered through the din of a cocktail party, or lauded in the back of textbooks...React? No. Riak, tempered anew and sharpened into OpenRiak...a robust NoSQL database, renowned for its scalability, fault tolerance, and unyielding high availability. Akin to a set of masterfully crafted samurai swords, OpenRiak was designed to slice through data distribution's most formidable challenges. But as with all great tools of power, it demands respect, skill, and know-how to brandish righteously. \n\nOpenRiak is easy to install, just as it is easy to pick up a sword in either hand. Yet, it is also easy to get disoriented while moving or defending yourself with such a novel burden. \nDo not fret—wise words prevail from Miyamoto Musashi, in the Book of Five Rings: \"Using two swords will feel unnatural at first, but all new things feel unnatural at first—through practice, it becomes natural.\" \n\nThis talk is your guide to practicing this forgotten weapon.\nOur study will consist of examining its constituent parts: the conceptual steel that gives OpenRiak its legendary durability and precision and from these foundational elements bring clarity to its architecture. But knowledge alone does not make a warrior. To truly wield these blades, one must understand the practical skills required to manage its capabilities. We shall delve into untangling the unseen: networks, v-nodes, clusters and the movement of data at large, discussing the geometry of change itself. These lessons will become a whetstone for your mind. \n\nThe dawn of machine learning has arrived. The game may appear to have changed, but the principles remain steadfast. As for data persistence, the goal is simple: “Be tough to kill.”Honing your ability to command OpenRiak is your strongest defense—your resolute guard of data sovereignty. Every Erlanger, Elixirist, Gleamer, and Beamer deserves to wield these blades. Your data is your legacy, just as the legacy of these teachings will become ours.",
-          "videoId": null,
-          "slug": "perceive-that-which-cannot-be-seen"
+          "videoId": "w4r5w",
+          "slug": "perceive-that-which-cannot-be-seen",
+          "uuid": "9e214b5b-9597-4951-931b-f62e0d5c2264",
+          "thumbnail": "https://uploads.eu1.boldvideo.io/uploads/bt_goatmire/thumbnails/124449c0-57b9-4c72-aa61-5c913cd1df1d.jpg"
         },
         {
           "time": "16:25",
@@ -810,8 +818,10 @@
             }
           ],
           "description": "\"Let it crash\" is the BEAM's answer to failure: processes crash, supervisors restart them, and the system recovers. That confidence is earned, but some bugs hide behind it. They live in the gaps between processes, where getting things right is subtle and getting things wrong looks exactly like getting things right. You'd have to never blink to see them.\n\nArgus Panoptes was a hundred-eyed giant who never blinked. I named a tool after him and pointed it at libraries you use in production.",
-          "videoId": null,
-          "slug": "a-hundred-eyes"
+          "videoId": "wmg7w",
+          "slug": "a-hundred-eyes",
+          "uuid": "9cdad033-807c-4ff6-bc81-1e72c9742777",
+          "thumbnail": "https://uploads.eu1.boldvideo.io/uploads/bt_goatmire/thumbnails/d56dd979-faba-4c74-8d47-a4af4cece2b6.jpg"
         },
         {
           "time": "17:20",
